@@ -410,14 +410,15 @@ class Alpaca:
 
     def _entitled(self, ask: Callable[[], object]) -> bool:
         """Whether Alpaca answered, or refused with 403: not entitled, which
-        is an answer about the key and not the plugin's last error."""
-        before = self.usage.last_error
+        is an answer about the key and not the plugin's last error or last
+        status."""
+        before = self.usage.last_error, self.usage.last_status
         try:
             ask()
         except VendorError as refused:
             if refused.status != 403:
                 raise
-            self.usage.last_error = before
+            self.usage.last_error, self.usage.last_status = before
             return False
         return True
 

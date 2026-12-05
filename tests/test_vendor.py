@@ -126,7 +126,10 @@ def test_a_refused_probe_is_not_the_last_error(tmp_path: Path) -> None:
     )
     alpaca = client(tmp_path, transport)
     alpaca.entitlements()
+    # Nor is its 403 the last status Connection shows: the last call's before
+    # the probe.
     assert alpaca.usage.last_error == ""
+    assert alpaca.usage.last_status == 200
 
 
 def test_latest_quotes_fall_back_to_iex_where_sip_refuses_them(tmp_path: Path) -> None:

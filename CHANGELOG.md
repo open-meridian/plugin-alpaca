@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.2
+
+### Fixed
+
+- Connection's last status no longer shows the entitlement probe's expected 403.
+
 ## 0.16.1
 
 SDK 0.37.0: waits for a lost sidecar; its storage is read once registered,

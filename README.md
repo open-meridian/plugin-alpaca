@@ -20,7 +20,7 @@ It is the first half of the retail pair, beside
 [meridian-tradier](https://github.com/open-meridian/plugin-tradier): both
 pass the same suites of the SDK, unchanged.
 
-**Status:** 0.16.0, on open-meridian 0.36.0 (contract 30): each dataset's terms in words and how a gap in it is recovered. From contract 29: one class for
+**Status:** 0.17.0, on open-meridian 0.38.0 (contract 31). From contract 30: each dataset's terms in words and how a gap in it is recovered. From contract 29: one class for
 each role it holds -- the data role's `Market` (the SDK's listings feed),
 custody's `Custodian`, connectivity's `Trading` (the SDK's `Trader`) --
 registered with `meridian.run`, and its stream kept open by the SDK's
@@ -38,7 +38,7 @@ venue catalogue, the agents' demo-only guard's second key; its whole
 declaration, and its documentation in [docs/](docs/), which a deployment
 shows on its Documentation tab; the daily dataset names the US equity
 calendar (contract 24's `calendar_id`). Its pins are the released SDK, CLI
-0.1.52 and core v28 (8def82a), by tag and digest.
+0.1.65 and core v31 (31c7ce7), by tag and digest.
 Connection draws one group at a time under the SDK's tab row, and the
 stream's liveness is recorded by the SDK's listings feed.
 

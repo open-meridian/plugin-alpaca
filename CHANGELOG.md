@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.16.2
+## 0.17.0
+
+### Changed
+
+- SDK 0.38.0, contract 31: runs on a core of contract 31, which refuses older plugins.
 
 ### Fixed
 

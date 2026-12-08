@@ -53,6 +53,7 @@ from meridian.roles import Latency
 from meridian.roles.connectivity import Trader
 
 from .broker import Broker, base_for, stream_for
+from .convert import TICKER_VENUES
 from .custody import MARKET_ZONE, Syncer
 from .declaration import DECLARATION, PORT
 from .kinds import Store, tend, windows_from
@@ -441,6 +442,8 @@ class Trading(Trader):
     """The connectivity role's class: the SDK's `Trader` against Alpaca's
     Trading API (or the simulated brokerage), its trade updates heard
     beside it (updates.py)."""
+
+    ticker_venues = TICKER_VENUES
 
     def __init__(self, process: Process) -> None:
         state, account = process.state, process.account

@@ -20,7 +20,7 @@ It is the first half of the retail pair, beside
 [meridian-tradier](https://github.com/open-meridian/plugin-tradier): both
 pass the same suites of the SDK, unchanged.
 
-**Status:** 0.17.0, on open-meridian 0.38.0 (contract 31). From contract 30: each dataset's terms in words and how a gap in it is recovered. From contract 29: one class for
+**Status:** 0.17.1, on open-meridian 0.38.2 (contract 31). From contract 30: each dataset's terms in words and how a gap in it is recovered. From contract 29: one class for
 each role it holds -- the data role's `Market` (the SDK's listings feed),
 custody's `Custodian`, connectivity's `Trading` (the SDK's `Trader`) --
 registered with `meridian.run`, and its stream kept open by the SDK's

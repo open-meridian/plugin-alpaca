@@ -43,7 +43,7 @@ from meridian.roles.data.listings import (
 from meridian.roles.data.quality import EdgeChecks
 
 from . import conditions
-from .convert import SOURCE
+from .convert import SOURCE, TICKER_VENUES
 
 __all__ = [
     "BAR", "DAILY", "LIVE", "LIVE_CADENCE_SECONDS", "LIVE_KINDS", "PRICE", "QUOTE", "TRADE",
@@ -62,6 +62,7 @@ class Lake(listings.Feed):
 
     source_name = SOURCE
     history_from = HISTORY_FROM
+    ticker_venues = TICKER_VENUES
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)

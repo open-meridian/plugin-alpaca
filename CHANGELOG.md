@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.1
+
+### Added
+
+- Orders and prices for US stocks whose record names them by ticker alone.
+
+### Changed
+
+- SDK 0.38.2.
+
 ## 0.17.0
 
 ### Changed

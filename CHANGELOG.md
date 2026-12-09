@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.2
+
+### Added
+
+- Orders and prices for US funds and ETFs whose record names them by ticker alone.
+
+### Changed
+
+- SDK 0.39.0. A ticker-only record's order is sent under the symbol Alpaca lists equal to its ticker, first recorded on the instrument.
+- A ticker Alpaca lists no equal symbol for is refused, nothing sent: record Alpaca's symbol on the instrument under the `alpaca` source.
+
 ## 0.17.1
 
 ### Added

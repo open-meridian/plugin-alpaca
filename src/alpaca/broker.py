@@ -8,8 +8,9 @@ service, `https://api.alpaca.markets`, or its paper one,
 - custody reads `GET /v2/account` (the account, its number, status and
   cash), `GET /v2/positions` and `GET /v2/account/activities`;
 - connectivity reads `GET /v2/account` (the account's number, its venue
-  account code) and `GET /v2/orders`, and places, replaces and cancels with
-  `POST /v2/orders`, `PATCH /v2/orders/{id}` and `DELETE /v2/orders/{id}`.
+  account code), `GET /v2/orders` and `GET /v2/assets/{symbol}` (a ticker's
+  row), and places, replaces and cancels with `POST /v2/orders`,
+  `PATCH /v2/orders/{id}` and `DELETE /v2/orders/{id}`.
 
 **The key.** Alpaca's two headers, from `settings.Credentials`, on the
 request and nowhere else: a raw record keeps the request's other headers and
@@ -268,6 +269,13 @@ class Broker:
         """Every order of the account, open and closed, the latest first."""
         params = {"status": "all", "limit": str(ORDERS_PAGE), "nested": "false"}
         return self._ask("orders", RESPONSES, "orders", "GET", "/v2/orders", params)
+
+    def asset(self, symbol: str) -> Answer:
+        """The asset Alpaca lists under a symbol: its class, exchange and
+        status. A symbol it holds none under is a 404. The symbol is sent
+        whole, a slash in it escaped, as Alpaca's reference says."""
+        path = f"/v2/assets/{urllib.parse.quote(symbol, safe='')}"
+        return self._ask("asset", RESPONSES, "asset", "GET", path)
 
     def place(self, body: Mapping[str, Any]) -> Answer:
         return self._ask("placing an order", TRADING, "place", "POST", "/v2/orders", body=body)

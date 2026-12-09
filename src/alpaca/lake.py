@@ -63,6 +63,8 @@ class Lake(listings.Feed):
     source_name = SOURCE
     history_from = HISTORY_FROM
     ticker_venues = TICKER_VENUES
+    #: US stocks and funds (ETFs among them) are priced by their ticker.
+    ticker_asset_classes = (ops.ASSET_CLASS_EQUITY, ops.ASSET_CLASS_FUND)
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)

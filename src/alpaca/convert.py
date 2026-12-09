@@ -43,11 +43,11 @@ from meridian.plugin.v1.operations_pb2 import AsReported
 from .vendor import IEX, NS, Fetched
 
 SOURCE = "alpaca"
-# The VEN- ID is the platform venue master's US composite; a MIC is resolved
-# through the venue master.
-TICKER_VENUES = (
-    "VEN-01M5XZVVMW5WSASNRRYCFJG0JN", "XNYS", "XNAS", "ARCX", "XASE", "BATS", "IEXG",
-)  # fmt: skip
+#: The platform venue master's US composite: every US exchange's listings.
+US_COMPOSITE = "VEN-01M5XZVVMW5WSASNRRYCFJG0JN"
+# The venues a record's ticker is read under, the US composite first; a MIC is
+# resolved through the venue master.
+TICKER_VENUES = (US_COMPOSITE, "XNYS", "XNAS", "ARCX", "XASE", "BATS", "IEXG")
 NEW_YORK = ZoneInfo("America/New_York")
 #: The session's close, the daily dataset's day end: 16:00 New York.
 DAY_END_MINUTE = 16 * 60

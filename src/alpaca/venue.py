@@ -51,7 +51,8 @@ its record holds under Alpaca's source. Where it holds none, the SDK asks
 under that symbol (`GET /v2/assets/{symbol}`, "Get an Asset by ID or
 Symbol"), a US stock or fund (`us_equity`) that is `active`, on its
 exchange's MIC (`EXCHANGES`) and on the US composite, which holds every US
-exchange's listings. No row for a symbol Alpaca holds nothing under (404),
+exchange's listings. The composite row is this plugin's own: Alpaca names an
+exchange, never the composite. No row for a symbol Alpaca holds nothing under (404),
 for another class, an inactive asset, or an exchange with no MIC here (OTC).
 The SDK takes only a row equal to the record's ticker, on its listing venue:
 no spelling is made, so a ticker another source spells otherwise (`BRK/B`)

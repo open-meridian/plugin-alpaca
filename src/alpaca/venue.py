@@ -44,10 +44,24 @@ identifier than its symbol for an order's instrument (its `asset_id` is
 Alpaca's own, no scheme the platform holds). So each order read carries the
 account's currency, and an order placed in Alpaca's own app is resolved by
 its symbol and that currency, its fills priced in it.
+
+**A ticker's row** (SDK 0.39.0): a placement is sent only under the symbol
+its record holds under Alpaca's source. Where it holds none, the SDK asks
+`listed_symbols` for Alpaca's rows for the record's ticker: Alpaca's asset
+under that symbol (`GET /v2/assets/{symbol}`, "Get an Asset by ID or
+Symbol"), a US stock or fund (`us_equity`) that is `active`, on its
+exchange's MIC (`EXCHANGES`) and on the US composite, which holds every US
+exchange's listings. No row for a symbol Alpaca holds nothing under (404),
+for another class, an inactive asset, or an exchange with no MIC here (OTC).
+The SDK takes only a row equal to the record's ticker, on its listing venue:
+no spelling is made, so a ticker another source spells otherwise (`BRK/B`)
+is not sent; a person records Alpaca's symbol on the record under its
+source.
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -60,12 +74,14 @@ from meridian.roles.connectivity import (
     Asked,
     Catalogue,
     Change,
+    ListedSymbol,
     VenueOrder,
     VenueRefused,
     VenueUnanswered,
 )
 
-from .broker import Broker, BrokerError, Unanswered
+from .broker import Broker, BrokerError, NoKey, Unanswered
+from .convert import US_COMPOSITE
 from .kinds import TRADING
 
 SOURCE = "alpaca"
@@ -76,6 +92,18 @@ PAPER_HOSTS = ("paper-api.alpaca.markets",)
 PAPER = "paper"
 #: How long the account's number is held before it is read again.
 ACCOUNT_READ_AGAIN = timedelta(minutes=10)
+#: The ISO 10383 MIC of each exchange an asset's `exchange` names (Alpaca's
+#: Assets reference). Any other (OTC, and venues outside these) lists no row.
+EXCHANGES = {
+    "NYSE": "XNYS",
+    "NASDAQ": "XNAS",
+    "ARCA": "ARCX",
+    "NYSEARCA": "ARCX",
+    "AMEX": "XASE",
+    "BATS": "BATS",
+}
+#: The asset class a row is listed for: US stocks and funds.
+US_EQUITY = "us_equity"
 
 STATUSES = {
     **{
@@ -262,6 +290,28 @@ class AlpacaVenue:
         answer = self._asking(lambda: self.broker.replace(order_id, body))
         return order_of(answer.value, self.currency), answer.raw_key
 
+    def listed(self, ticker: str) -> list[ListedSymbol]:
+        """Alpaca's rows for a ticker: its asset under that symbol, on its
+        exchange's MIC and on the US composite; none where it holds none, or
+        one it lists no row for (above). Any other failure raises."""
+        try:
+            answer = self.broker.asset(ticker)
+        except BrokerError as refused:
+            if refused.status == 404:
+                return []
+            raise
+        said = answer.value if isinstance(answer.value, dict) else {}
+        mic = EXCHANGES.get(str(said.get("exchange") or ""))
+        symbol = str(said.get("symbol") or "")
+        if (
+            not mic
+            or not symbol
+            or said.get("class") != US_EQUITY
+            or said.get("status") != "active"
+        ):
+            return []
+        return [ListedSymbol(symbol, mic), ListedSymbol(symbol, US_COMPOSITE)]
+
     def keep(self, name: str, record: dict[str, Any]) -> str:
         return self.broker.store.keep(
             TRADING,
@@ -269,6 +319,14 @@ class AlpacaVenue:
             {"venue": SOURCE, "synthetic": self.broker.synthetic, **record},
             self.broker.now(),
         )
+
+
+async def listed_symbols(venue: AlpacaVenue | None, ticker: str) -> list[ListedSymbol]:
+    """`Trading.listed_symbols`: Alpaca's rows for a ticker, read off the
+    event loop. With no key set there is no client, and nothing is asked."""
+    if venue is None:
+        raise NoKey(f"no Alpaca key is set, so the ticker {ticker} was not looked up")
+    return await asyncio.to_thread(venue.listed, ticker)
 
 
 def update_of(said: Any) -> tuple[str, VenueOrder, connectivity.Fill | None]:

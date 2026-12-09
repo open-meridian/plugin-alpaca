@@ -61,6 +61,10 @@ And by the symbol, so each of Alpaca's answers has an order to show it:
   update);
 - `SYNREN`: renamed while it works: once it fills, its order names the
   symbol `SYNRNM`.
+
+Its assets (`GET /v2/assets/{symbol}`), each as Alpaca's asset shapes it:
+`AAPL` on Nasdaq, `SPY` on NYSE Arca, `BRK.B` on NYSE, `SYNGONE` inactive and
+`SYNOTC` over the counter; any other symbol, `BRK/B` among them, a 404.
 """
 
 from __future__ import annotations
@@ -91,6 +95,14 @@ ODD_STATUS = "held"
 FILLS_AT_ONCE = Decimal(100)
 PRICES = {"AAPL": Decimal("227.41"), "SPY": Decimal("575.44")}
 PRICE = Decimal("100.00")
+#: Its assets, by symbol: the exchange each lists on, and its status.
+ASSETS = {
+    "AAPL": ("NASDAQ", "active"),
+    "SPY": ("ARCA", "active"),
+    "BRK.B": ("NYSE", "active"),
+    "SYNGONE": ("NASDAQ", "inactive"),
+    "SYNOTC": ("OTC", "active"),
+}
 OUTSIDE_ID = "syn-out-0001"
 DEPOSIT = Decimal("100000.00")
 WORKING = ("new", "partially_filled", "accepted", "pending_new", ODD_STATUS)
@@ -287,6 +299,8 @@ class SyntheticBroker:
             return _ok(list(reversed(self.held["orders"])))
         if method == "POST" and path == "/v2/orders":
             return self._place(asked)
+        if method == "GET" and path.startswith("/v2/assets/"):
+            return self._asset(urllib.parse.unquote(path.removeprefix("/v2/assets/")))
         if path.startswith("/v2/orders/"):
             order_id = urllib.parse.unquote(path.removeprefix("/v2/orders/"))
             if method == "DELETE":
@@ -294,6 +308,25 @@ class SyntheticBroker:
             if method == "PATCH":
                 return self._replace(order_id, asked)
         return _refused(404, 40410000, "endpoint not found")
+
+    def _asset(self, symbol: str) -> Response:
+        if symbol not in ASSETS:
+            return _refused(404, 40410000, "asset not found")
+        exchange, status = ASSETS[symbol]
+        return _ok(
+            {
+                "id": f"00000000-0000-4000-8000-{zlib.crc32(symbol.encode()) % 10**12:012d}",
+                "class": "us_equity",
+                "exchange": exchange,
+                "symbol": symbol,
+                "name": f"Synthetic {symbol}",
+                "status": status,
+                "tradable": status == "active",
+                "marginable": True,
+                "shortable": True,
+                "fractionable": True,
+            }
+        )
 
     # ── Orders ──────────────────────────────────────────────────────────
 

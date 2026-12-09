@@ -49,8 +49,9 @@ from typing import Any
 import meridian
 from meridian import edge
 from meridian.errors import NotRegistered
+from meridian.plugin.v1 import operations_pb2 as ops
 from meridian.roles import Latency
-from meridian.roles.connectivity import Trader
+from meridian.roles.connectivity import ListedSymbol, Trader
 
 from .broker import Broker, base_for, stream_for
 from .convert import TICKER_VENUES
@@ -67,7 +68,7 @@ from .synthetic import SyntheticFeed, SyntheticTransport, exchange
 from .synthetic_broker import SyntheticBroker
 from .updates import AlpacaUpdates, SyntheticUpdates
 from .vendor import IEX, Alpaca, NoKey, VendorError, urllib_transport
-from .venue import AlpacaVenue
+from .venue import AlpacaVenue, listed_symbols
 
 log = logging.getLogger("alpaca")
 
@@ -441,9 +442,13 @@ class Custodian(Syncer):
 class Trading(Trader):
     """The connectivity role's class: the SDK's `Trader` against Alpaca's
     Trading API (or the simulated brokerage), its trade updates heard
-    beside it (updates.py)."""
+    beside it (updates.py). A record holding no symbol under Alpaca's source
+    is sent by its ticker only as Alpaca's assets list it (`listed_symbols`,
+    venue.py), resolved onto the record first (SDK 0.39.0)."""
 
     ticker_venues = TICKER_VENUES
+    #: US stocks and funds (ETFs among them) are placed by their ticker.
+    ticker_asset_classes = (ops.ASSET_CLASS_EQUITY, ops.ASSET_CLASS_FUND)
 
     def __init__(self, process: Process) -> None:
         state, account = process.state, process.account
@@ -463,6 +468,11 @@ class Trading(Trader):
             ),
         )
         self.process = process
+
+    async def listed_symbols(self, ticker: str, venue: str) -> list[ListedSymbol]:
+        """Alpaca's rows for a ticker; the SDK takes the one equal to it on
+        the record's listing venue (`venue`)."""
+        return await listed_symbols(self.process.account.venue, ticker)
 
     async def on_start(self) -> None:
         self.process.state.trader = self
